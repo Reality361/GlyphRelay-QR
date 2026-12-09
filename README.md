@@ -6,7 +6,13 @@ GlyphRelay QR runs in the browser. The sender encodes a file as a looping sequen
 
 ![Animated QR sample exported from GlyphRelay QR](demo/qr-sample.gif)
 
-[Sender screenshot](screenshots/send.png) · [Receiver screenshot](screenshots/receive.png) · [Original sample text](demo/sample.txt)
+[Original sample text](demo/sample.txt)
+
+## Screenshots
+
+| Send | Receive |
+| --- | --- |
+| ![Send page with GIF export settings and a QR frame preview](screenshots/send.png) | ![Receive page showing the reconstructed text and download button](screenshots/receive.png) |
 
 ## How the transfer works
 
