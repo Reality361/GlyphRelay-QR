@@ -1,0 +1,8 @@
+GlyphRelay QR
+
+这一份文本由循环播放的二维码帧传输。
+发送端切分文件，接收端收集足够的帧后重组。
+
+The screen sends a sequence of QR frames.
+The receiver reconstructs the file and its filename.
+This demo uses a short text file and 64-byte source blocks.
