@@ -1,31 +1,31 @@
 # GlyphRelay QR
 
-**用屏幕播放二维码帧，让摄像头接收并还原文件。**
+**Transfer a file by playing animated QR codes on one screen and scanning them with a camera.**
 
-GlyphRelay QR 是一个浏览器端的光学传输演示。发送端读取文件，将数据编码成循环播放的二维码序列，也可以导出为 GIF。接收端通过摄像头读取帧，在浏览器里重组文件，并提供下载。
+GlyphRelay QR runs in the browser. The sender encodes a file as a looping sequence of QR frames and can export the sequence as a GIF. The receiver scans the frames, rebuilds the file, and offers it for download.
 
-![由 GlyphRelay QR 导出的演示二维码动图](demo/qr-sample.gif)
+![Animated QR sample exported from GlyphRelay QR](demo/qr-sample.gif)
 
-[查看发送界面](screenshots/send.png) · [查看接收界面](screenshots/receive.png) · [对照原始样本文本](demo/sample.txt)
+[Sender screenshot](screenshots/send.png) · [Receiver screenshot](screenshots/receive.png) · [Original sample text](demo/sample.txt)
 
-## 从发送到接收
+## How the transfer works
 
 ```mermaid
 flowchart LR
-    A["文件与文件名"] --> B["分块并生成喷泉码"]
-    B --> C["实时 QR 帧或 GIF"]
-    C --> D["摄像头识别 QR 帧"]
-    D --> E["Web Worker 解码"]
-    E --> F["预览与下载文件"]
+    A["File and filename"] --> B["Split into blocks and apply fountain coding"]
+    B --> C["Live QR frames or GIF"]
+    C --> D["Scan QR frames with a camera"]
+    D --> E["Decode in a Web Worker"]
+    E --> F["Preview and download the file"]
 ```
 
-- **发送。** 选择文件后，可调整每块大小和播放速度。GIF 导出支持按块数倍数或指定帧数生成，也可以调整帧率和分辨率。
-- **接收。** 摄像头读取二维码，页面去除重复帧，Web Worker 使用 Luby Transform 累积可解码的块。得到足够的帧后，页面恢复原始文件字节和文件名。
-- **校验。** 导出前使用同一套解码器核对序列能否找回原始字节。实际扫读速度受码的密度、屏幕亮度、对焦和帧率影响。
+- **Send.** Select a file, then adjust the block size and playback speed if needed. When exporting a GIF, choose an exact frame count or a multiple of the source block count. You can also set the frame rate and resolution.
+- **Receive.** The camera reads the QR frames. The app filters duplicates, and a Web Worker uses Luby Transform decoding to recover the file and its original filename once enough blocks arrive.
+- **Verify.** Before offering the GIF for download, the sender uses the decoder to confirm that the exported sequence can reconstruct the original bytes. Real-world scan performance depends on QR density, display brightness, camera focus, and playback speed.
 
-## 本地运行
+## Run locally
 
-建议使用 Node.js 22 或 24，以及项目锁定的 pnpm 10.7.1。在仓库根目录执行以下命令。 [Nuxt 本地运行环境](https://nuxt.com/docs/3.x/getting-started/installation)
+Use Node.js 22 or 24 and the pinned pnpm version, 10.7.1. Run the following commands from the repository root. [Nuxt setup documentation](https://nuxt.com/docs/3.x/getting-started/installation)
 
 ```sh
 npm install -g pnpm@10.7.1
@@ -33,15 +33,15 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-打开 [本地发送页](http://localhost:3000/)。桌面可以用 **Send** 播放二维码，在手机或另一台设备的 **Receive** 页面允许摄像头访问，再对准显示二维码的屏幕。跨设备打开接收页面时，请使用可由接收设备访问的 HTTPS 地址。 [浏览器摄像头权限说明](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia#privacy_and_security)
+Open the local app and select **Send** to play the QR sequence. On the device with a camera, open **Receive**, grant camera access, and point it at the screen. Use an HTTPS URL that the receiving device can access when opening the app across devices. [Local app](http://localhost:3000/) · [Browser camera permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia#privacy_and_security)
 
-### 复现 GIF 演示
+### Try the GIF demo
 
-1. 在发送端选择一个小文件，展开 **Save QR sequence as GIF**，然后选择 **Export GIF**。
-2. 在另一块屏幕上循环播放 GIF。也可以直接用仓库里的样例 GIF，把图像保持原比例。
-3. 打开 **Receive**，将摄像头对准动图。出现 **Download as file** 后保存文件。仓库样例应恢复为 `光帧演示.txt`，可与样本文本逐字节对照。
+1. Select a small file in **Send**, expand **Save QR sequence as GIF**, and choose **Export GIF**.
+2. Play the GIF on a separate screen. You can also play the demo GIF included in this repository. Keep the image at its original aspect ratio.
+3. Open **Receive** and point the camera at the animation. Select **Download as file** when it appears. The bundled example restores `glyphrelay-demo.txt`. Compare it with the sample text linked above.
 
-## 构建与验证
+## Build and test
 
 ```sh
 pnpm run build
@@ -54,8 +54,8 @@ pnpm run test --run
 pnpm run typecheck
 ```
 
-`app/` 包含发送端、接收端和解码 Worker。`utils/` 包含 GIF 导出和数据处理。`packages/` 保留原项目的喷泉码库、二维码渲染库和终端 CLI。包目录中的文档介绍对应的上游组件。
+`app/` contains the sender, receiver, and decoder worker. `utils/` handles GIF export and data processing. `packages/` contains the upstream fountain-code library, QR renderer, and terminal CLI. Each package has its own documentation.
 
-## 来源与许可
+## Credits and license
 
-基于 Qrs 项目的 MIT 源码整理。本版本更新了品牌和演示文档，修复 Unicode 文件名传输，并让收到的网页链接由接收者点击打开。保留原始作者署名和许可。 [Qrs 上游仓库](https://github.com/qifi-dev/qrs) · [MIT 许可证](LICENSE)
+GlyphRelay QR is based on the Qrs project. This edition updates the branding and demo, preserves Unicode filenames during transfer, and lets the receiver decide when to open a received web link. The original credits and MIT license are included. [Upstream Qrs repository](https://github.com/qifi-dev/qrs) · [MIT license](LICENSE)
